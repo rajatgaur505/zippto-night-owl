@@ -92,7 +92,17 @@ def main():
     ml = u[["m5", "m6", "m7", "m8"]].mean(axis=1)
     fade = pd.concat([fade, pd.DataFrame([dict(period="Weeks 5-8, margin per week (Rs)", **compare(ml[is_f], ml[~is_f]))])])
 
-    # 4. City view if everyone paid the Rs 25 fee: scale the control group up to all customers.
+    # 4. Does free delivery work differently by city? Same comparison inside each city.
+    by_city = []
+    for city, g in u.groupby("city"):
+        gf, gc = g[g.experiment_group == "free_delivery"], g[g.experiment_group == "control"]
+        orders, margin = compare(gf.night_orders, gc.night_orders), compare(gf.night_margin, gc.night_margin)
+        by_city.append(dict(city=city, customers=len(g), lift_pct=orders["lift_pct"], lift_low=orders["lift_low"],
+                            lift_high=orders["lift_high"], p=orders["p"], margin_diff=margin["diff"],
+                            margin_low=margin["ci_low"], margin_high=margin["ci_high"]))
+    by_city = pd.DataFrame(by_city)
+
+    # 5. City view if everyone paid the Rs 25 fee: scale the control group up to all customers.
     scen = []
     rng = np.random.default_rng(42)
     for city, g in u.groupby("city"):
@@ -111,7 +121,8 @@ def main():
     scen = pd.DataFrame(scen)
 
     for name, df in [("exp_checks", checks), ("exp_effects", effects), ("exp_weekly", weekly),
-                     ("exp_fade", fade), ("city_paid_scenario", scen)]:
+                     ("exp_fade", fade), ("exp_by_city", by_city),
+                     ("city_paid_scenario", scen)]:
         df.to_csv(OUT / f"{name}.csv", index=False)
         print(f"\n{name}\n{df.round(4).to_string()}")
 

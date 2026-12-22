@@ -155,6 +155,12 @@ Of the 3,702, 3,477 are delivered rows, 123 are refunds and 102 are cancelled.</
 
 <h2 class='break'>3. The 12 questions</h2>
 {table(["#", "Question", "Answer"], [[r.q, r.question.replace("(Rs)", ""), a] for r, a in zip(T["answers"].itertuples(), ANS)], "ans")}
+<p><b>Where the brief allows another reading,</b> here is that answer too, so the choice is visible:</p>
+{table(["#", "Other definition", "Answer"], [
+    ["2", "Refunds counted by the date they were booked", "Same ranking; totals change by under ₹4,000 (Bengaluru ₹32,119,888.75)"],
+    ["9", "Refunds counted by the hour they were booked", "Night 3.71%, day 1.66%"],
+    ["10", "Only delivered rows / only exact copies", "3,477 / 1,133"],
+    ["11", "Excluding test orders / after removing duplicates", "101,970 / 101,137"]], "ans")}
 <p>The query for each answer is in the appendix and in <code>outputs/answer_table.md</code>. Three definitions to know:</p>
 <ul><li><b>Refunds (Q2, Q9)</b> count against the original order's date and period, not the date of the refund.</li>
 <li><b>Duplicates (Q10)</b> cover all raw rows, including refunds and cancelled orders.</li>
@@ -166,6 +172,11 @@ Of the 3,702, 3,477 are delivered rows, 123 are refunds and 102 are cancelled.</
 <p><b>Free delivery gets existing night customers to order more often.</b> It does not measurably bring in new ones or change basket size. The extra orders do not cover the lost fee, so margin per customer falls by 31%.</p>
 {chart_novelty()}
 <p><b>There is a clear novelty effect.</b> The lift averaged {fade.lift_pct.iloc[0]:.0f}% in weeks 1 to 2 and {fade.lift_pct.iloc[1]:.0f}% in weeks 5 to 8. The drop is statistically significant (p &lt; 0.0001). The 14.85% headline therefore overstates the lasting effect.</p>
+<p><b>By city:</b> free delivery raised night orders in every city, but city intervals overlap and Hyderabad's lift is not
+significant on its own (p = 0.06). Margin fell in every city, so no city justifies free delivery.</p>
+{table(["City", "Lift in night orders", "95% interval", "Margin change per customer", "95% interval"],
+       [[r.city, f"{r.lift_pct:+.1f}%", nb(f"{r.lift_low:+.1f}% to {r.lift_high:+.1f}%"), rs(r.margin_diff),
+         nb(f"{rs(r.margin_low)} to {rs(r.margin_high)}")] for r in T["exp_by_city"].set_index("city").loc[CITY].reset_index().itertuples()], "num")}
 <h3>Method and limits</h3>
 <ul><li>I compared customers, not orders, because one customer's orders are related. Customers with no night orders count as zero.</li>
 <li>Tests are Welch t-tests. AOV uses the delta method, since it is a ratio of two totals.</li>
@@ -196,7 +207,7 @@ The experiment agrees: free delivery raised night orders but not day orders (p =
 <p><b>Four-week night forecast (23 November to 20 December), if nothing changes.</b> The average of the last 14 nights beat a trend line and a full average when tested on past weeks, with an average error of {T["bonus_backtest"].mape_pct[0]:.1f}%.</p>
 {table(["City", "Orders per night", "Typical nightly range", "4-week total"], [[c, f"{r.nightly:.0f}", f"{r.low:.0f} to {r.high:.0f}", f"{r.total:,.0f}"] for c, r in fc.loc[[*CITY, "All cities"]].iterrows()], "num")}
 <p>The forecast assumes half of customers still get free delivery. It has no holiday effect, because 8 weeks of nights cannot show one. The range covers night-to-night variation only.</p>
-<p><b>Ask the data.</b> A chat tab in the dashboard turns questions such as "night margin by city" into SQL and shows the query. It matches keywords rather than using an AI model, so it cannot invent a number, but it understands only a limited set of questions.</p>
+<p><b>Ask the data.</b> A chat tab where an AI model (Google Gemini) turns a question into SQL. The app accepts only a single read-only query on the orders table, runs it on a locked-down copy of the data with file and network access switched off, and shows the query with its result. Every number comes from the query, not from the model. If the model is unavailable, a keyword matcher answers instead and says so.</p>
 
 <h2>8. AI judgment</h2>
 <p><b>Where AI helped.</b> I used Claude to profile the data, write the SQL, Python and dashboard code, choose the statistical tests, and draft this report.</p>
