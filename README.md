@@ -1,0 +1,45 @@
+# Zippto Night Owl: are late-night orders making or losing money?
+
+**They are losing money.** A night order loses ₹21.52, while a day order earns ₹97.17. Free delivery raises night orders by 14.85%, but it loses money and the lift fades to zero by week 8.
+
+**Recommendation:** end free delivery, keep nights in Bengaluru, test Mumbai for four more weeks, and pause Gurugram and Hyderabad.
+
+| Deliverable | Where |
+|---|---|
+| Live dashboard | ADD YOUR STREAMLIT LINK HERE |
+| Report | [docs/report.pdf](docs/report.pdf) |
+| CFO memo (1 page) | [docs/cfo_memo.pdf](docs/cfo_memo.pdf) |
+| Plain-English walkthrough | [WALKTHROUGH.md](WALKTHROUGH.md) |
+| 12 answers with queries | [outputs/answer_table.md](outputs/answer_table.md) |
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python src/build.py            # clean data, margin, 12 answers
+python src/experiment.py       # experiment readout and city scenarios
+python src/bonus.py            # day habit and 4-week forecast
+python tests/check_answers.py  # recompute the 12 answers in pandas
+python tests/test_app.py       # check the dashboard against the answers
+streamlit run app.py
+```
+
+`src/build.py` downloads the dataset from the brief's link if `data/zippto_night_owl_v1.1.zip` is missing. `src/make_report.py` rebuilds the PDFs. It also needs `matplotlib`, the Inter font and Google Chrome.
+
+## What is where
+
+| Path | What it does |
+|---|---|
+| `sql/01_clean.sql` | Fixes time zones, cities, duplicates, refunds and test orders |
+| `sql/02_margin.sql` | Builds contribution margin per order |
+| `sql/questions/` | One query for each of the 12 questions |
+| `src/` | Runs the SQL, the statistics, the forecast and the chat |
+| `app.py` | Streamlit dashboard |
+| `outputs/` | Every result table as CSV |
+
+## Definitions
+
+- **Night:** orders placed from 00:00 up to 04:00 IST. **Since launch:** from 28 September 2026, 00:00 IST.
+- **Margin:** 22% × (GMV − discount) + delivery fee − rider − ₹7 packaging − night store cost.
+- **Night store cost:** ₹2,300 for each night-enabled store on every night since launch, with or without orders.
+- **Refunds** count against the original order's period. The cost sheet does not include them in margin.
