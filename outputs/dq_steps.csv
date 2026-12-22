@@ -1,0 +1,6 @@
+step,row_count
+Raw rows,340249
+After removing duplicates,336547
+After removing test orders,335647
+After moving refunds onto their orders,325642
+After removing cancelled orders,316981

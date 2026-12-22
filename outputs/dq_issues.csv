@@ -1,0 +1,8 @@
+issue,rows_affected,fix
+Duplicate order rows,3702,Keep the first row per order_id. Copies agree on every field once city and time are standardised.
+City spelled differently,102359,Use the city of the store. 13 spellings become 4 cities.
+Timestamps in UTC,102224,Rows ending in Z (all from legacy_pos): add 5h30m to get IST.
+Refunds as negative rows,10128,Move the amount onto the original order; do not count the row as an order.
+Test orders,917,"Remove (customer C_TEST_QA, GMV of Rs 1)."
+Cancelled orders,8793,Remove: the questions cover delivered orders.
+Blank delivered_minutes,18921,No fix needed: only on cancelled and refund rows.
