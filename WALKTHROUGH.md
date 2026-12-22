@@ -126,4 +126,17 @@ So: **end free delivery, keep Bengaluru, test Mumbai for four weeks (keep it at 
 
 ## 8. Dashboard (`app.py`)
 
-Streamlit, reading the cleaned data. Filters for city, hour band, week and experiment group drive every number on the Overview and Drill-down tabs. Drill-down goes city → store → hour → orders. Other tabs show the experiment, the 12 answers, the bonus work and the chat. `tests/test_app.py` checks the dashboard against the answer table.
+Live at https://zippto-night-owl-rajat.streamlit.app. Streamlit, reading the cleaned data.
+
+| Tab | What it shows |
+|---|---|
+| 🌙 The story | The answer in four chapters, each ending in a verdict (CFO, Growth or split), then the plan for each city |
+| 🧮 What if? | Sliders for fee, demand, rider cost and store cost; each city's night profit and break-even update live |
+| 📊 Explore | Orders, GMV, AOV, margin per order, repeat rate, on-time %, weekly trend, hour bands, city-by-hour heatmap |
+| 🔎 Drill-down | City → store → hour → individual orders |
+| 🧪 Experiment | Effect sizes with 95% intervals, randomisation checks, week-by-week lift |
+| ✅ 12 answers | Each answer with the query behind it |
+| 🔮 Bonus | 4-week forecast and the day-habit test |
+| 💬 Ask the data | Questions turned into SQL by keyword matching, with the query shown |
+
+The sidebar filters (city, hour band, week, experiment group) drive Explore and Drill-down. `tests/test_app.py` checks the dashboard against the answer table, including the simulator.
