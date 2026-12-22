@@ -21,8 +21,11 @@ python src/experiment.py       # experiment readout and city scenarios
 python src/bonus.py            # day habit and 4-week forecast
 python tests/check_answers.py  # recompute the 12 answers in pandas
 python tests/test_app.py       # check the dashboard against the answers
+python tests/test_llm.py       # check the AI chat guardrails
 streamlit run app.py
 ```
+
+**AI chat:** add a Google Gemini API key as `GEMINI_API_KEY` in Streamlit secrets (`.streamlit/secrets.toml` locally, or the app's Secrets setting on Streamlit Cloud). Without it, the chat falls back to keyword matching. `python tests/test_llm.py` checks the AI flow and its guardrails without a key.
 
 `src/build.py` downloads the dataset from the brief's link if `data/zippto_night_owl_v1.1.zip` is missing. `src/make_report.py` rebuilds the PDFs. It also needs `matplotlib`, the Inter font and Google Chrome.
 

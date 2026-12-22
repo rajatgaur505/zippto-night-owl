@@ -10,6 +10,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.append(str(ROOT / "src"))
 from ask import question_to_sql  # noqa: E402
+import llm  # noqa: E402
 
 BLUE, ORANGE, RED, GREEN, AMBER, INK, MUTED, GRID = (
     "#1b64be", "#f47230", "#d64545", "#0a8f4f", "#e0a100", "#14213d", "#5b6b82", "#e9eef5")
@@ -48,6 +49,7 @@ st.markdown("""<style>
 .ans .q {font-size: .72rem; font-weight: 700; color: #1b64be; letter-spacing: .1em}
 .ans .question {font-size: .9rem; color: #5b6b82; margin: 2px 0 8px; min-height: 2.4em}
 .ans .a {font-size: 1.05rem; font-weight: 700; color: #14213d; line-height: 1.35}
+.ans .alt {font-size: .8rem; color: #8a5a00; background: #fff5dc; border-radius: 8px; padding: 6px 8px; margin-top: 8px}
 .tag {display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .74rem; font-weight: 700; margin-bottom: 6px}
 .keep {background: #e2f5ea; color: #087443} .test {background: #fff3d6; color: #8a5a00} .pause {background: #fde6e6; color: #a32323}
 .check {display: flex; gap: 10px; align-items: flex-start}
@@ -513,6 +515,33 @@ with experiment:
                                textfont=dict(color="white"),
                                hovertemplate="%{x}: %{y:.1f}%<extra></extra>"))
         chart(fig, y_title="Lift (%)", height=280, legend=False)
+    with st.container(border=True):
+        section("By city", "Free delivery lifts orders in most cities, and loses money in every one",
+                "Lift in night orders (left) and change in margin per assigned customer (right), with 95% intervals.")
+        bc = output("exp_by_city").set_index("city").loc[CITIES[::-1]]
+        l2, r2 = st.columns(2)
+        with l2:
+            fig = go.Figure(go.Scatter(x=bc.lift_pct, y=bc.index, mode="markers+text", marker=dict(size=12, color=BLUE),
+                                       text=[f"{v:+.0f}%" for v in bc.lift_pct], textposition="top center",
+                                       error_x=dict(array=bc.lift_high - bc.lift_pct, arrayminus=bc.lift_pct - bc.lift_low,
+                                                    color="#9aa6b8", thickness=2, width=6),
+                                       hovertemplate="%{y}: %{x:+.1f}% night orders<extra></extra>"))
+            fig.add_vline(x=0, line_color="#b8c2d0")
+            fig.update_xaxes(title="Lift in night orders (%)")
+            fig.update_yaxes(range=[-0.6, 3.7])
+            chart(fig, height=250, legend=False)
+        with r2:
+            fig = go.Figure(go.Scatter(x=bc.margin_diff, y=bc.index, mode="markers+text", marker=dict(size=12, color=RED),
+                                       text=[f"−₹{abs(v):.2f}" for v in bc.margin_diff], textposition="top center",
+                                       error_x=dict(array=bc.margin_high - bc.margin_diff, arrayminus=bc.margin_diff - bc.margin_low,
+                                                    color="#9aa6b8", thickness=2, width=6),
+                                       hovertemplate="%{y}: ₹%{x:.2f} per customer<extra></extra>"))
+            fig.add_vline(x=0, line_color="#b8c2d0")
+            fig.update_xaxes(title="Change in margin per customer (₹)")
+            fig.update_yaxes(range=[-0.6, 3.7])
+            chart(fig, height=250, legend=False)
+        st.caption("City intervals overlap, so differences in lift between cities may be noise; Hyderabad's lift is not "
+                   "significant on its own (p = 0.06). The margin loss is clear in every city, so no city justifies free delivery.")
     with st.expander("Full results table"):
         cols = {"metric": "Measure", "free": "Free delivery", "control": "Control", "diff": "Difference",
                 "ci_low": "95% low", "ci_high": "95% high", "lift_pct": "Lift %", "p": "p-value"}
@@ -525,15 +554,21 @@ ANSWERS = ["316,981 delivered orders", "1 Bengaluru ₹3.21 cr · 2 Mumbai ₹2.
            "16.89% of orders", "Night ₹475.08 · Day ₹575.30", "Night 80.31% · Day 66.58%", "Night −₹21.52 · Day ₹97.17",
            "Hyderabad (−₹52.14)", "85.72% (7,687 of 8,968)", "Night 2.72% · Day 1.81%", "3,702 rows", "102,224 rows",
            "Free 0.7467 · Control 0.6501 · Lift 14.85%"]
+ALTERNATIVES = {2: "If refunds count by the date they were booked: same ranking, totals within ₹4,000 (Bengaluru ₹3.212 cr).",
+                9: "If refunds count by the hour they were booked: night 3.71%, day 1.66%.",
+                10: "Counting delivered rows only: 3,477. Counting exact copies only: 1,133.",
+                11: "Excluding test orders: 101,970. After removing duplicates: 101,137."}
 with answers:
     tab_header("The brief", "The 12 business questions, answered",
-               "Each answer was computed twice, in SQL and separately in pandas, and both match. Open a card to see its query.")
+               "Each answer was computed twice, in SQL and separately in pandas, and both match. Open a card to see its query. "
+               "Where the brief's wording allows another reading, the yellow note gives that answer too.")
     rows = output("answers")
     for start in range(0, 12, 3):
         for col, (_, r) in zip(st.columns(3, gap="small"), rows.iloc[start:start + 3].iterrows()):
             with col:
+                alt = (f'<div class="alt">Other definition: {ALTERNATIVES[r.q]}</div>' if r.q in ALTERNATIVES else "")
                 st.markdown(f'<div class="ans"><div class="q">Q{r.q}</div><div class="question">{r.question.replace(" (Rs)", "")}</div>'
-                            f'<div class="a">{ANSWERS[r.q - 1]}</div></div>', unsafe_allow_html=True)
+                            f'<div class="a">{ANSWERS[r.q - 1]}</div>{alt}</div>', unsafe_allow_html=True)
                 with st.expander("Query"):
                     st.code(r["query"], language="sql")
 
@@ -572,21 +607,56 @@ SUGGESTIONS = ["Night margin by city", "On-time for night vs day", "Refund rate 
                "Night repeat rate", "AOV by experiment group"]
 
 
-def answer(question):
-    st.session_state.chat.append({"role": "user", "text": question})
+def gemini_key():
+    try:
+        return st.secrets.get("GEMINI_API_KEY")
+    except Exception:              # no secrets file when running locally
+        return None
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def gemini_model(key):
+    return llm.pick_model(key)
+
+
+@st.cache_resource
+def sandbox():
+    return llm.sandbox(f"{ROOT}/data/order_margin/*.parquet")
+
+
+def keyword_answer(question, note=""):
     result = question_to_sql(question)
     if result is None:
-        st.session_state.chat.append({"role": "assistant", "text": "I could not find a measure in that question. "
+        st.session_state.chat.append({"role": "assistant", "text": note + "I could not find a measure in that question. "
                                       "Try “on-time by city” or “night margin by week”."})
     else:
         label, sql = result
-        st.session_state.chat.append({"role": "assistant", "text": label, "sql": sql, "data": run(sql).round(2)})
+        st.session_state.chat.append({"role": "assistant", "text": note + label, "sql": sql, "data": run(sql).round(2)})
+
+
+def answer(question):
+    st.session_state.chat.append({"role": "user", "text": question})
+    key = gemini_key()
+    if not key:
+        return keyword_answer(question)
+    try:
+        with st.spinner("Writing and checking the query…"):
+            reply = llm.ai_answer(question, key, gemini_model(key), sandbox())
+        if "data" in reply:
+            reply["data"] = reply["data"].round(2)
+        st.session_state.chat.append({"role": "assistant", **reply})
+    except Exception as e:                          # API down, bad SQL or blocked query: fall back, and say so
+        keyword_answer(question, note=f"AI query not used ({str(e)[:80]}). Keyword answer: ")
 
 
 with ask:
+    ai_on = bool(gemini_key())
     tab_header("Ask the data", "Type a question, get the number and the SQL behind it",
-               "Keyword matching, not an AI model, so it cannot invent numbers. Covers orders since launch unless you say "
-               "“before launch” or “all 16 weeks”.")
+               ("🤖 <b>AI mode (Gemini).</b> The model writes SQL; the app checks it is a read-only query on the orders table, "
+                "runs it in a locked-down copy of the data and shows the result. Every number comes from the query, never "
+                "from the model." if ai_on else
+                "Keyword mode: matches your words to a query. It cannot invent numbers. Covers orders since launch unless "
+                "you say “before launch” or “all 16 weeks”."))
     st.session_state.setdefault("chat", [])
     chips = st.pills("Try one", SUGGESTIONS, key="ask_pick", label_visibility="collapsed")
     if chips and st.session_state.get("last_pick") != chips:

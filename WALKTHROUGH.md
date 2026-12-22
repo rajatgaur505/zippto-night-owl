@@ -82,6 +82,8 @@ Each question has its own short query. All 12 were recomputed separately in pand
 - Night orders are promised in 15 minutes and day orders in 10, so night's better on-time score does not mean faster delivery (Q5).
 - Q12 divides by every assigned customer, including those who never ordered at night.
 
+**Other readings of the brief** (shown on the dashboard and in the report): Q2 with refunds by booking date keeps the same ranking; Q9 by refund booking hour is night 3.71%, day 1.66%; Q10 is 3,477 counting delivered rows only; Q11 is 101,970 excluding test orders.
+
 ## 5. The experiment (`src/experiment.py`)
 
 **Was the split fair?** Yes. 21,098 free against 20,902 control (p = 0.34). City mix, orders before launch and GMV before launch all match (p = 0.49, 0.83, 0.53).
@@ -100,6 +102,8 @@ Each question has its own short query. All 12 were recomputed separately in pand
 **Novelty effect:** the lift was 37% in week 1, 27% in week 2, about 10 to 14% in weeks 3 to 6, 7% in week 7 and 0% in week 8. People reacted to something new, then went back to normal.
 
 **Method:** customers are compared, not orders, because one person's orders are linked. Welch t-tests compare averages; AOV uses the delta method because it is a ratio.
+
+**By city:** free delivery raised night orders in every city (Bengaluru +11%, Mumbai +18%, Gurugram +22%, Hyderabad +10%), but the intervals overlap and Hyderabad's lift is not significant on its own (p = 0.06). Margin fell in every city, by ₹10 to ₹14 per customer.
 
 **Could it be wrong?** The margin loss is solid: even the best end of its range is a loss. The lasting lift is less certain: weeks 5 to 8 average 7% (range 2% to 13%), while week 8 alone is zero. The test also cannot show how customers react when a free perk is taken away.
 
@@ -122,7 +126,7 @@ So: **end free delivery, keep Bengaluru, test Mumbai for four weeks (keep it at 
 
 - **Do night users order more by day? No.** Their day orders did not rise after launch compared with other customers (p = 0.09).
 - **4-week forecast:** about 508 night orders a night, 14,210 over four weeks. It uses the average of the last 14 nights, which beat a trend line when tested on past weeks (3.9% average error).
-- **Ask the data:** a dashboard tab that turns questions like "night margin by city" into SQL. It matches keywords, so it cannot invent numbers.
+- **Ask the data:** an AI model (Google Gemini) turns a question into SQL. Two guardrails: the app accepts only one read-only query on the orders table, and runs it on a locked-down copy of the data with file and network access switched off. Every number comes from the query, never from the model. Without an API key, or if the model fails, a keyword matcher answers instead.
 
 ## 8. Dashboard (`app.py`)
 
