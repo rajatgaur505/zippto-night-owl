@@ -53,6 +53,47 @@ st.markdown("""<style>
 .check {display: flex; gap: 10px; align-items: flex-start}
 .check .ok {background: #e2f5ea; color: #087443; border-radius: 99px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none}
 section[data-testid="stSidebar"] h2 {color: #fff}
+@keyframes fadeUp {from {opacity: 0; transform: translateY(14px)} to {opacity: 1; transform: none}}
+[data-testid="stVerticalBlockBorderWrapper"], .debate, .score, .cta {animation: fadeUp .7s ease both}
+.sky {position: relative; overflow: hidden; color: #fff; border-radius: 22px; padding: 38px 40px 30px; margin: 4px 0 16px;
+      background: radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 28% 68%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 46% 14%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 63% 42%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 78% 72%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 24%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 36% 88%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 52%, #fff 50%, transparent 51%),
+      linear-gradient(160deg, #050b1f 0%, #0e2a4d 55%, #1b3f73 100%)}
+.sky .moon {position: absolute; right: 36px; top: 26px; font-size: 3.2rem; filter: drop-shadow(0 0 18px rgba(255,236,170,.6))}
+.sky .kicker {text-transform: uppercase; letter-spacing: .16em; font-size: .74rem; opacity: .7; font-weight: 600}
+.sky .hook {font-size: 2.35rem; font-weight: 800; line-height: 1.15; margin: 10px 0 12px; max-width: 900px}
+.sky .sub {font-size: 1.02rem; opacity: .85; max-width: 760px; line-height: 1.6}
+.sky .vs {display: flex; align-items: center; gap: 16px; margin-top: 22px; flex-wrap: wrap}
+.sky .side {background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 12px 20px; min-width: 190px}
+.sky .side span {display: block; font-size: .8rem; opacity: .75} .sky .side b {font-size: 1.8rem; font-weight: 800}
+.sky .mid {font-weight: 800; opacity: .6; letter-spacing: .1em}
+.red {color: #ff7b7b} .green {color: #5fd99a}
+.debate {display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px}
+.voice {border-radius: 16px; padding: 18px 20px; border: 1px solid #e3e8ef; background: #fff}
+.voice.cfo {border-left: 5px solid #d64545} .voice.growth {border-left: 5px solid #0a8f4f}
+.voice .who {font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5b6b82}
+.voice .quote {font-size: 1.45rem; font-weight: 800; color: #14213d; margin: 4px 0}
+.voice .claim {color: #5b6b82; font-size: .93rem}
+.chap .num {font-size: .72rem; font-weight: 700; color: #1b64be; letter-spacing: .12em; text-transform: uppercase}
+.chap .bar {height: 4px; background: #e9eef5; border-radius: 4px; margin: 6px 0 10px} .chap .bar i {display: block; height: 100%; background: #1b64be; border-radius: 4px}
+.chap .ctitle {font-size: 1.2rem; font-weight: 800; color: #14213d; line-height: 1.25}
+.chap .chook {color: #5b6b82; font-size: .93rem; margin: 2px 0 4px; font-style: italic}
+.verdict {border-radius: 12px; padding: 10px 14px; margin-top: 2px; font-size: .9rem; display: flex; flex-direction: column; gap: 2px}
+.verdict b {font-size: .82rem; letter-spacing: .04em} .verdict span {color: #36445a}
+.v-cfo {background: #fdeeee} .v-cfo b {color: #a32323} .v-growth {background: #e6f6ee} .v-growth b {color: #087443}
+.v-split {background: #fff5dc} .v-split b {color: #8a5a00}
+.score {text-align: center; border-radius: 20px; padding: 26px; margin: 18px 0 22px; color: #fff;
+        background: linear-gradient(135deg, #0e2a4d, #1b4f8f)}
+.score .kicker {text-transform: uppercase; letter-spacing: .16em; font-size: .74rem; opacity: .7; font-weight: 600}
+.score .tally {display: flex; justify-content: center; gap: 34px; margin: 10px 0 8px}
+.score .tally b {display: block; font-size: 2.6rem; font-weight: 800; line-height: 1} .score .tally span {font-size: .85rem; opacity: .8}
+.score .final {font-size: 1.15rem; font-weight: 600; max-width: 760px; margin: 6px auto 0; line-height: 1.5}
+.cta {display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; margin: 16px 0 6px;
+      background: #fff; border: 1px dashed #b8c8de; border-radius: 16px; padding: 16px 20px; font-size: .98rem}
+.cta .red {color: #d64545; font-weight: 800} .cta .go {color: #1b64be; font-weight: 600}
+@media (max-width: 760px) {.debate {grid-template-columns: 1fr} .sky .hook {font-size: 1.7rem} .sky .moon {display: none}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -146,7 +187,7 @@ st.title("Zippto Night Owl")
 st.caption("Midnight-to-4 AM delivery launched in 4 cities on 28 Sep 2026. The CFO says nights burn cash; Growth says they build a habit.")
 
 story, whatif, explore, drill, experiment, answers, bonus, ask = st.tabs(
-    ["🎯 The answer", "🧮 What if?", "📊 Explore", "🔎 Drill-down", "🧪 Experiment", "✅ 12 answers", "🔮 Bonus",
+    ["🌙 The story", "🧮 What if?", "📊 Explore", "🔎 Drill-down", "🧪 Experiment", "✅ 12 answers", "🔮 Bonus",
      "💬 Ask the data"])
 
 band = output("margin_by_band").iloc[0]
@@ -154,82 +195,108 @@ eff = output("exp_effects").set_index("metric")
 scen = output("city_paid_scenario").set_index("city").loc[CITIES]
 weekly = output("exp_weekly")
 
-# ---------- 1. The answer ----------
+# ---------- 1. The story ----------
 with story:
-    st.markdown(f"""<div class="hero"><div class="kicker">The verdict</div>
-      <div class="big">Night orders lose money: −₹{abs(band.margin):.2f} on every order</div>
-      <div class="sub">Each night order covers its own rider and packaging, but there are too few to pay for keeping stores open.
-      Free delivery adds orders for a while, then the effect fades and only the lost fee remains.</div>
-      <div class="stat"><div><b>−₹21.52</b><span>margin per night order</span></div>
-      <div><b>₹97.17</b><span>margin per day order</span></div>
-      <div><b>−₹{abs(band.total_margin) / 1e5:.2f} lakh</b><span>lost at night in 8 weeks</span></div>
-      <div><b>16.9%</b><span>of orders since launch are at night</span></div></div></div>""", unsafe_allow_html=True)
+    per_night = band.total_margin / 56                    # 56 nights since launch
+    st.markdown(f"""<div class="sky">
+      <div class="moon">🌙</div>
+      <div class="kicker">Zippto Night Owl · 8 weeks of midnight deliveries</div>
+      <div class="hook">Every night Zippto stays open,<br>it loses about <span class="red">₹{abs(per_night):,.0f}</span>.</div>
+      <div class="sub">Two leaders, one question. The CFO says nights burn cash. Growth says they build a habit.
+      {int(band.orders):,} night orders later, the data has an answer. Follow the evidence in four chapters.</div>
+      <div class="vs"><div class="side"><span>Every night order</span><b class="red">−₹{abs(band.margin):.2f}</b></div>
+      <div class="mid">vs</div><div class="side"><span>Every day order</span><b class="green">+₹97.17</b></div></div>
+    </div>""", unsafe_allow_html=True)
+
+    st.markdown("""<div class="debate">
+      <div class="voice cfo"><div class="who">💼 The CFO</div><div class="quote">“Nights burn cash.”</div>
+      <div class="claim">Night orders cost more to deliver and keep stores open with too few customers.</div></div>
+      <div class="voice growth"><div class="who">🚀 Growth</div><div class="quote">“Nights build a habit.”</div>
+      <div class="claim">Night customers keep coming back, and free delivery brings in more orders.</div></div>
+    </div>""", unsafe_allow_html=True)
+
+    def chapter(n, title, hook):
+        st.markdown(f'<div class="chap"><div class="num">Chapter {n} of 4</div><div class="bar"><i style="width:{n * 25}%"></i></div>'
+                    f'<div class="ctitle">{title}</div><div class="chook">{hook}</div></div>', unsafe_allow_html=True)
+
+    def verdict(winner, text):
+        cls = {"CFO": "v-cfo", "Growth": "v-growth", "Split": "v-split"}[winner]
+        label = {"CFO": "💼 Point to the CFO", "Growth": "🚀 Point to Growth", "Split": "⚖️ Split decision"}[winner]
+        st.markdown(f'<div class="verdict {cls}"><b>{label}</b><span>{text}</span></div>', unsafe_allow_html=True)
 
     left, right = st.columns(2, gap="medium")
     with left, st.container(border=True):
-        section("1 · Unit economics", "A night order earns ₹48.71, then the store cost takes ₹70.23",
-                "Average night order since launch, in ₹. Goods margin = 22% of (GMV − discount).")
+        chapter(1, "The cost of staying awake", "A night order brings in about ₹114. Watch where it goes.")
         steps = [("Goods<br>margin", band.goods_margin), ("Delivery<br>fee", band.delivery_fee), ("Rider", -band.rider_cost),
                  ("Pack-<br>aging", -band.packaging_cost), ("Store<br>cost", -band.store_cost)]
         fig = go.Figure(go.Waterfall(
-            x=[s[0] for s in steps] + ["Margin"], y=[s[1] for s in steps] + [0],
-            measure=["relative"] * len(steps) + ["total"], text=[f"{v:+.2f}" for _, v in steps] + [f"{band.margin:.2f}"],
+            x=[s[0] for s in steps] + ["What's<br>left"], y=[s[1] for s in steps] + [0],
+            measure=["relative"] * len(steps) + ["total"], text=[f"{v:+.0f}" for _, v in steps] + [f"{band.margin:.2f}"],
             textposition="outside", increasing=dict(marker_color=BLUE), decreasing=dict(marker_color=ORANGE),
             totals=dict(marker_color=RED), connector=dict(line=dict(color="#c3cbd6", width=1)),
             hovertemplate="%{x}: ₹%{y:.2f}<extra></extra>"))
         fig.update_yaxes(range=[-40, 135])
-        chart(fig, height=320, legend=False)
+        chart(fig, y_title="₹ per night order", height=300, legend=False)
+        verdict("CFO", "Riders cost ₹58 at night instead of ₹34, and the store cost takes ₹70.23. Every order ends ₹21.52 down.")
 
     with right, st.container(border=True):
-        section("2 · Volume", "Only Bengaluru gets enough orders to cover a store",
-                "Orders per store per night if everyone paid the ₹25 fee, against ~37 needed to break even.")
+        chapter(2, "Not every city sleeps the same", "A store needs about 37 orders a night to pay for itself.")
         fig = go.Figure(go.Bar(x=CITIES, y=scen.orders_per_store_night, marker_color=[GREEN, AMBER, RED, RED],
                                text=[f"{v:.0f}" for v in scen.orders_per_store_night], textposition="outside",
                                hovertemplate="%{x}: %{y:.1f} orders per store-night<extra></extra>"))
         fig.add_hline(y=37.1, line_dash="dash", line_color=INK, annotation_text="Break-even ≈ 37",
                       annotation_position="top right", annotation_font_color=INK)
         fig.update_yaxes(range=[0, 52])
-        chart(fig, y_title="Orders per store-night", height=320, legend=False)
+        chart(fig, y_title="Orders per store-night (all paying ₹25)", height=300, legend=False)
+        verdict("Split", "Bengaluru clears the bar with ≈43 orders. Mumbai sits on it. Gurugram and Hyderabad reach only ≈21.")
 
     left, right = st.columns(2, gap="medium")
     with left, st.container(border=True):
-        section("3 · The experiment", "Free delivery's boost fades from 37% to zero in 8 weeks",
-                f"Overall +{eff.lift_pct['Night orders per assigned customer']:.1f}% night orders, but "
-                f"₹{-eff['diff']['Night margin before store cost per assigned customer (Rs)']:.2f} less margin per customer.")
+        chapter(3, "The twist: free delivery's sugar rush", "Free delivery looked like a win in week 1. Then this happened.")
         fig = go.Figure(go.Scatter(
             x=weekly.week, y=weekly.lift_pct, mode="lines+markers+text", line=dict(color=BLUE, width=3), marker_size=9,
             text=[f"{v:.0f}%" for v in weekly.lift_pct.clip(lower=0)], textposition="top right",
-            error_y=dict(array=weekly.lift_high - weekly.lift_pct, arrayminus=weekly.lift_pct - weekly.lift_low,
-                         color="#9dc0ea", thickness=1.5), hovertemplate="Week %{x}: %{y:.1f}% lift<extra></extra>"))
+            fill="tozeroy", fillcolor="rgba(27,100,190,0.08)", hovertemplate="Week %{x}: %{y:.1f}% more night orders<extra></extra>"))
         fig.add_hline(y=0, line_color="#b8c2d0")
         fig.update_xaxes(title="Weeks since launch", dtick=1)
-        chart(fig, y_title="Lift in night orders (%)", height=320, legend=False)
+        fig.update_yaxes(range=[-5, 45])
+        chart(fig, y_title="Extra night orders (%)", height=300, legend=False)
+        verdict("CFO", f"The +37% boost fades to zero by week 8, while each customer brings "
+                       f"₹{-eff['diff']['Night margin before store cost per assigned customer (Rs)']:.2f} less margin.")
 
     with right, st.container(border=True):
-        section("4 · The habit", "Night customers come back at night, but not more by day",
-                "Growth's strongest point, and its limit.")
+        chapter(4, "Growth's best argument", "Do night customers really come back?")
         habit = output("bonus_day_habit")
         c1, c2 = st.columns(2)
         c1.metric("Reorder at night", "85.7%", help="Q8: of 8,968 night customers, 7,687 ordered at night twice or more.")
-        c2.metric("Change in day orders", f"{habit.night_users[2] - habit.other_users[2]:+.2f}",
+        c2.metric("Extra day orders", f"{habit.night_users[2] - habit.other_users[2]:+.2f}",
                   help="Per night customer, 8 weeks before vs after launch, compared with other customers (p = 0.09).")
         fig = go.Figure()
         for col, name, colour in [("night_users", "Night customers", BLUE), ("other_users", "Everyone else", "#a9b4c4")]:
-            fig.add_bar(x=["8 weeks before launch", "8 weeks after launch"], y=habit[col][:2], name=name, marker_color=colour,
+            fig.add_bar(x=["Day orders before launch", "Day orders after launch"], y=habit[col][:2], name=name, marker_color=colour,
                         text=[f"{v:.2f}" for v in habit[col][:2]], textposition="outside",
-                        hovertemplate="%{x}: %{y:.3f} day orders<extra>" + name + "</extra>")
+                        hovertemplate="%{x}: %{y:.3f}<extra>" + name + "</extra>")
         fig.update_yaxes(range=[0, 4.4])
-        chart(fig, y_title="Day orders per customer", height=200)
+        chart(fig, y_title="Per customer", height=190)
+        verdict("Growth", "The habit is real: 86% come back at night. But it stays at night, so it doesn't pay back the loss by day.")
 
-    st.write("")
-    section("Recommendation", "End free delivery, then decide city by city")
-    plan = [("Bengaluru", "keep", "Keep", "≈43 orders per store-night clears break-even: about <span style=\"white-space:nowrap\">+₹337</span> per store per night."),
+    st.markdown(f"""<div class="score"><div class="kicker">The verdict</div>
+      <div class="tally"><div><b>2</b><span>💼 CFO</span></div><div><b>1</b><span>⚖️ Split</span></div><div><b>1</b><span>🚀 Growth</span></div></div>
+      <div class="final">The CFO is right about the money. Growth is right about the habit,
+      but only Bengaluru has enough of it to pay the bills.</div></div>""", unsafe_allow_html=True)
+
+    section("The decision", "Four moves, one per city", "End free night delivery everywhere first, then:")
+    plan = [("Bengaluru", "keep", "Keep", "≈43 orders a night clears break-even: about <span style=\"white-space:nowrap\">+₹337</span> per store per night."),
             ("Mumbai", "test", "Test 4 weeks", "≈37 orders, right at break-even. Keep only if it averages 38+ with the fee."),
             ("Gurugram", "pause", "Pause", "≈21 orders. Even with the fee, about −₹1,011 per store per night."),
             ("Hyderabad", "pause", "Pause", "≈21 orders. Even with the fee, about −₹941 per store per night.")]
     for col, (city, cls, tag, text) in zip(st.columns(4), plan):
         col.markdown(f'<div class="card"><span class="tag {cls}">{tag}</span><h4>{city}</h4><p>{text}</p></div>',
                      unsafe_allow_html=True)
+    st.markdown(f"""<div class="cta"><div><b>Doing nothing has a price.</b> At the current rate, four more weeks of nights cost
+      about <span class="red">₹{abs(per_night) * 28 / 1e5:.2f} lakh</span>.</div>
+      <div class="go">Think you can make nights pay? Open <b>🧮 What if?</b> and pull the levers yourself →</div></div>""",
+                unsafe_allow_html=True)
     st.caption("Biggest risk: the cost sheet leaves refunds out of margin. If refunds are a full loss, even Bengaluru loses money at night.")
 
 # ---------- 2. What if? ----------
