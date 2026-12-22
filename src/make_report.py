@@ -184,8 +184,12 @@ The test also cannot show what happens when a free perk is taken away, or whethe
 <p><b>Refund treatment is the main open question.</b> The cost sheet leaves refunds out of margin, so I did too. If the full refunded amount is lost, no city makes money at night.</p>
 
 <h2>6. Dashboard</h2>
-<p>The Streamlit dashboard shows orders, GMV, AOV, margin per order, repeat rate and on-time %. It filters by city, hour band, week and experiment group, and drills down from city to store to order. A Bonus tab shows the forecast and the day-habit test. The live link is in the repo README.</p>
-
+<p><b>Live link:</b> https://zippto-night-owl-rajat.streamlit.app (opens without a login).</p>
+<ul><li><b>The story:</b> the answer told in four chapters (unit economics, city volume, the experiment, the habit), each ending in a verdict, then the plan for each city.</li>
+<li><b>What if?:</b> sliders for the night fee, demand, rider cost and store cost recalculate each city's night profit and break-even point.</li>
+<li><b>Explore:</b> orders, GMV, AOV, margin per order, repeat rate and on-time %, filtered by city, hour band, week and experiment group, with a city-by-hour heatmap.</li>
+<li><b>Drill-down:</b> city, then store, then hour, then individual orders.</li>
+<li><b>Experiment, 12 answers, Bonus and Ask the data</b> show the results in sections 3, 4 and 7.</li></ul>
 <h2>7. Bonus</h2>
 <p><b>Do night users order more during the day too? No.</b> Between the 8 weeks before and after launch, night users' day orders fell by {-habit["night_users"]:.3f} per customer, while they rose by {habit["other_users"]:.3f} for everyone else. The difference is not significant (p = {habit.p:.2f}).
 The experiment agrees: free delivery raised night orders but not day orders (p = {e.p["Day orders per assigned customer"]:.2f}).</p>
@@ -225,4 +229,4 @@ def pdf(name, body, extra=""):
 
 
 pdf("cfo_memo", MEMO, "h2{margin-top:12px}")
-pdf("report", REPORT + APPENDIX)
+pdf("report", MEMO + "<div class='break'></div>" + REPORT + APPENDIX, "h2{margin-top:16px}")
