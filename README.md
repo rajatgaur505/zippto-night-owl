@@ -6,7 +6,7 @@
 
 | Deliverable | Where |
 |---|---|
-| Live dashboard | ADD YOUR STREAMLIT LINK HERE |
+| Live dashboard | https://zippto-night-owl-rajat.streamlit.app |
 | Report | [docs/report.pdf](docs/report.pdf) |
 | CFO memo (1 page) | [docs/cfo_memo.pdf](docs/cfo_memo.pdf) |
 | Plain-English walkthrough | [WALKTHROUGH.md](WALKTHROUGH.md) |
