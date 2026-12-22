@@ -1,6 +1,19 @@
 [theme]
 base = "light"
-primaryColor = "#257de0"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f6f8"
-textColor = "#191919"
+primaryColor = "#1b64be"
+backgroundColor = "#f6f8fb"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#14213d"
+borderColor = "#e3e8ef"
+baseRadius = "0.75rem"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap"
+dataframeHeaderBackgroundColor = "#eef3fa"
+dataframeHeaderTextColor = "#14213d"
+chartCategoricalColors = ["#1b64be", "#f47230", "#00a37a", "#e0a100", "#7c5cd6"]
+
+[theme.sidebar]
+backgroundColor = "#0e2a4d"
+secondaryBackgroundColor = "#173a66"
+textColor = "#eef3fa"
+borderColor = "#2a4f80"
