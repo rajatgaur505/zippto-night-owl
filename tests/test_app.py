@@ -31,14 +31,14 @@ app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
 assert not app.exception, app.exception
 cards = lambda: {m.label: m.value for m in app.metric}
 print(cards())
-assert cards()["Orders"] == "173,726"
-app.multiselect[1].set_value(["1 Night 00-04"]).run()
+assert cards()["Orders"] == "173,726", cards()
+app.multiselect(key="f_band").set_value(["1 Night 00-04"]).run()
 print(cards())
 assert cards()["Orders"] == "29,343" and cards()["Margin per order"] == "₹-21.52" and cards()["Repeat rate"] == "85.7%"
-app.multiselect[0].set_value(["Hyderabad"]).run()
+app.multiselect(key="f_city").set_value(["Hyderabad"]).run()
 assert cards()["Margin per order"] == "₹-52.14"
-app.selectbox[0].set_value("control").run()
-app.slider[0].set_value((1, 8)).run()
+app.selectbox(key="f_group").set_value("control").run()
+app.slider(key="f_week").set_value((1, 8)).run()
 assert not app.exception and "No orders match" in app.warning[0].value
 app.chat_input[0].set_value("night margin by city").run()
 assert not app.exception
