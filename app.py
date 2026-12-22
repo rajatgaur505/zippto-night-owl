@@ -26,7 +26,7 @@ h1 {font-size: 2.1rem !important; letter-spacing: -0.02em}
 .hero .big {font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 6px 0 8px}
 .hero .sub {font-size: 1.05rem; opacity: .92; max-width: 900px}
 .stat {display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap}
-.stat div {background: rgba(255,255,255,.1); border-radius: 10px; padding: 10px 16px; min-width: 170px}
+.stat div {background: rgba(255,255,255,.1); border-radius: 10px; padding: 10px 16px; min-width: 150px; flex: 1}
 .stat b {display: block; font-size: 1.45rem}
 .stat span {font-size: .85rem; opacity: .85}
 .step {font-size: .78rem; font-weight: 700; color: #1b64be; text-transform: uppercase; letter-spacing: .1em}
@@ -110,8 +110,9 @@ if group != "All":
 st.title("🌙 Zippto Night Owl")
 st.caption("Midnight-to-4 AM delivery launched in 4 cities on 28 Sep 2026. The CFO says nights burn cash; Growth says they build a habit.")
 
-story, explore, drill, experiment, answers, bonus, ask = st.tabs(
-    ["The answer", "Explore", "Drill-down", "Experiment", "12 answers", "Bonus", "Ask the data"])
+story, whatif, explore, drill, experiment, answers, bonus, ask = st.tabs(
+    ["🎯 The answer", "🧮 What if?", "📊 Explore", "🔎 Drill-down", "🧪 Experiment", "✅ 12 answers", "🔮 Bonus",
+     "💬 Ask the data"])
 
 # ---------- 1. The story ----------
 with story:
@@ -197,7 +198,63 @@ with story:
         col.markdown(f'<div class="card"><span class="tag {cls}">{tag}</span><h4>{city}</h4>{text}</div>', unsafe_allow_html=True)
     st.caption("Biggest risk: the cost sheet leaves refunds out of margin. If refunds are a full loss, even Bengaluru loses money at night.")
 
-# ---------- 2. Explore ----------
+# ---------- 2. What if? A live decision simulator ----------
+with whatif:
+    st.markdown("**Change the levers and watch each city's night P&L update.** Defaults reproduce the memo: everyone pays ₹25, "
+                "demand as in the control group, costs from the cost sheet.")
+    base = output("city_paid_scenario").set_index("city").loc[CITIES]
+    with st.container(border=True):
+        a, b, c, d = st.columns(4)
+        fee = a.slider("Night delivery fee (₹)", 0, 50, 25, 5, key="w_fee",
+                       help="Every ₹1 of fee is ₹1 of margin per order. The test showed ₹0 lifts orders ~15% at first, ~7% later.")
+        demand = b.slider("Change in night demand (%)", -30, 50, 0, 5, key="w_demand",
+                          help="Applied to orders per store per night in every city.")
+        rider = c.slider("Night rider cost per order (₹)", 30, 70, 58, 2, key="w_rider")
+        store = d.slider("Store cost per night (₹)", 1000, 3000, 2300, 100, key="w_store")
+    per_order = base.margin_per_order_before_store + (fee - 25) + (58 - rider)
+    orders = base.orders_per_store_night * (1 + demand / 100)
+    profit = orders * per_order - store
+    need = store / per_order.where(per_order > 0)
+    wins = int((profit > 0).sum())
+    total = (profit * 4 * 56).sum()
+    sign = "+" if total >= 0 else "−"
+    st.markdown(f"""<div class="hero" style="padding:20px 26px"><div class="kicker">With these settings</div>
+      <div class="big" style="font-size:1.6rem">{wins} of 4 cities make money at night</div>
+      <div class="stat"><div><b>{sign}₹{abs(total) / 1e5:.2f} lakh</b><span>night profit over 8 weeks, all 16 stores</span></div>
+      <div><b>₹{per_order.mean():.0f}</b><span>earned per order before store cost</span></div>
+      <div><b>{need.mean():.0f}</b><span>orders per store-night to break even</span></div>
+      <div><b>−₹6.32 lakh</b><span>what actually happened (half had free delivery)</span></div></div></div>""", unsafe_allow_html=True)
+
+    left, right = st.columns([3, 2], gap="large")
+    with left, st.container(border=True):
+        x = list(range(0, 81))
+        avg = per_order.mean()
+        fig = go.Figure()
+        fig.add_hrect(y0=0, y1=2000, fillcolor="rgba(10,143,31,0.06)", line_width=0)
+        fig.add_hrect(y0=-2500, y1=0, fillcolor="rgba(220,60,61,0.06)", line_width=0)
+        fig.add_hline(y=0, line_color="#9aa3ad")
+        fig.add_scatter(x=x, y=[v * avg - store for v in x], mode="lines", line=dict(color="#9aa3ad", width=2, dash="dot"),
+                        name="Profit curve (average city)", hovertemplate="%{x} orders: ₹%{y:,.0f}<extra></extra>")
+        fig.add_scatter(x=orders, y=profit, mode="markers+text", text=CITIES,
+                        textposition=["top center", "top left", "bottom right", "top left"],
+                        marker=dict(size=18, color=[GREEN if p > 0 else RED for p in profit], line=dict(color="white", width=2)),
+                        name="Cities", hovertemplate="%{text}: %{x:.1f} orders, ₹%{y:,.0f} per store-night<extra></extra>")
+        fig.update_xaxes(title="Orders per store per night", range=[0, 80])
+        fig.update_yaxes(range=[-2500, 2000])
+        st.plotly_chart(style(fig, "Profit per store-night: where each city sits on the curve", "₹ per store per night", 400),
+                        width="stretch")
+    with right, st.container(border=True):
+        st.markdown("**City by city**")
+        for city in CITIES:
+            p = profit[city]
+            verdict = "Keep" if p > 150 else ("Borderline" if p > -150 else "Pause")
+            cls = {"Keep": "keep", "Borderline": "test", "Pause": "pause"}[verdict]
+            st.markdown(f'<div class="card" style="margin-bottom:8px;padding:10px 14px"><span class="tag {cls}">{verdict}</span> '
+                        f'<b>{city}</b><br>{"+" if p >= 0 else "−"}₹{abs(p):,.0f} per store-night · '
+                        f'{orders[city]:.0f} orders, needs {need[city]:.0f}</div>', unsafe_allow_html=True)
+        st.caption("Uses the control group (always paid ₹25) scaled to all customers. Refunds are left out, as in the cost sheet.")
+
+# ---------- 3. Explore ----------
 with explore:
     k = run(f"SELECT {METRICS} FROM orders WHERE {where}", params).iloc[0]
     if k.orders == 0:
@@ -240,6 +297,21 @@ with explore:
             st.plotly_chart(style(fig, "Margin per order by hour band (₹)"), width="stretch")
         st.caption("Margin = 22% of (GMV − discount) + delivery fee − rider − ₹7 packaging − night store cost. "
                    "Each store-night's ₹2,300 is spread over that store-night's orders.")
+        heat = run(f"""SELECT city, order_hour, avg(margin) AS margin, count(*) AS orders FROM orders WHERE {where}
+                       GROUP BY ALL ORDER BY ALL""", params)
+        if len(heat):
+            with st.container(border=True):
+                z = heat.pivot(index="city", columns="order_hour", values="margin")
+                n = heat.pivot(index="city", columns="order_hour", values="orders")
+                fig = go.Figure(go.Heatmap(z=z.values, x=[f"{h:02d}" for h in z.columns], y=z.index, customdata=n.values,
+                                           zmid=0, colorscale=[[0, RED], [0.5, "#f2f2f2"], [1, BLUE]], xgap=2, ygap=2,
+                                           colorbar=dict(title="₹/order", thickness=12),
+                                           hovertemplate="%{y}, %{x}:00: ₹%{z:.1f} per order, %{customdata:,} orders<extra></extra>"))
+                fig.update_xaxes(title="Hour of day (IST)", type="category")
+                st.plotly_chart(style(fig, "Where the money is lost: margin per order by city and hour (₹)", height=300),
+                                width="stretch")
+                st.caption("Red cells are losses. Every night hour loses money in every city. Gurugram and Hyderabad lose the most "
+                           "because their store cost is spread over half as many orders.")
         with st.expander("See the numbers by hour band"):
             show_table(by_band.assign(hour_band=by_band.hour_band.str[2:]))
 
