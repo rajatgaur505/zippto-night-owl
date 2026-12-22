@@ -43,3 +43,10 @@ assert not app.exception and "No orders match" in app.warning[0].value
 app.chat_input[0].set_value("night margin by city").run()
 assert not app.exception
 print("all checks passed")
+
+# The simulator reproduces the memo at its defaults, and reacts to the fee.
+app.slider(key="w_fee").set_value(25).run()
+assert any("1 of 4 cities make money" in m.value for m in app.markdown), "simulator default"
+app.slider(key="w_fee").set_value(0).run()
+assert any("0 of 4 cities make money" in m.value for m in app.markdown), "simulator at zero fee"
+print("simulator checks passed")
