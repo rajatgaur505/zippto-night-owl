@@ -45,18 +45,19 @@ def safe_sql(sql):
 
 
 def pick_model(key):
-    """Fast models that support generateContent, in the order to try them: stable before preview, newest first,
-    then the lighter ones. Free-tier quota differs by model, so the app needs more than one option."""
+    """Text models to try, in order. Free-tier quota differs by model, so the app needs several options:
+    the newest light models first, then Flash-Lite and Flash."""
     r = requests.get(f"{API}/models", headers={"x-goog-api-key": key}, params={"pageSize": 200}, timeout=20)
     r.raise_for_status()
     names = [m["name"].split("/")[-1] for m in r.json().get("models", [])
              if "generateContent" in m.get("supportedGenerationMethods", [])]
-    flash = [n for n in names if "flash" in n and not any(w in n for w in ("image", "tts", "live", "audio", "exp"))]
-    newest = sorted(flash, reverse=True)
-    full = [n for n in newest if "lite" not in n]
-    lite = [n for n in newest if "lite" in n]
-    stable = [n for n in full if "preview" not in n]
-    order = stable[:2] + lite[:2] + [n for n in full if n not in stable[:2]][:2]
+    skip = ("image", "tts", "live", "audio", "exp", "transcribe", "embedding")
+    text = [n for n in names if not any(w in n for w in skip)]
+    order = []
+    for family in ("hydrogen", "helium", "flash-lite", "flash"):
+        match = sorted((n for n in text if family in n and n not in order), reverse=True)
+        match.sort(key=lambda n: "preview" in n)          # stable versions first
+        order += match[:2]
     if not order:
         raise RuntimeError("No usable model found for this API key.")
     return order
@@ -70,7 +71,7 @@ def ask_model(question, key, models):
     for i, model in enumerate(models):
         r = requests.post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body,
                           timeout=40)
-        if r.status_code in (404, 429, 500, 503) and i < len(models) - 1:
+        if r.status_code in (400, 403, 404, 429, 500, 503) and i < len(models) - 1:
             continue
         if r.status_code == 429:
             raise RuntimeError("the free Gemini limit is reached, try again in a minute")
