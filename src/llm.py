@@ -68,15 +68,18 @@ def ask_model(question, key, models):
     body = {"contents": [{"role": "user", "parts": [{"text": PROMPT.format(schema=SCHEMA, question=question)}]}],
             "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
     models = [models] if isinstance(models, str) else models
+    tried = []                                            # "model status", shown if every model fails
     for i, model in enumerate(models):
         r = requests.post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body,
                           timeout=40)
+        if not r.ok:
+            tried.append(f"{model.removeprefix('gemini-')} {r.status_code}")
         if r.status_code in (400, 403, 404, 429, 500, 503) and i < len(models) - 1:
             continue
         if r.status_code == 429:
-            raise RuntimeError("the free Gemini limit is reached, try again in a minute")
+            raise RuntimeError(f"the free Gemini limit is reached. Tried: {', '.join(tried)}")
         if not r.ok:
-            raise RuntimeError(f"Gemini returned error {r.status_code}")
+            raise RuntimeError(f"Gemini returned an error. Tried: {', '.join(tried)}")
         return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
 

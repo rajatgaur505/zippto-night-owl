@@ -646,7 +646,7 @@ def answer(question):
             reply["data"] = reply["data"].round(2)
         st.session_state.chat.append({"role": "assistant", **reply})
     except Exception as e:                          # API down, bad SQL or blocked query: fall back, and say so
-        keyword_answer(question, note=f"AI query not used ({str(e)[:80]}). Keyword answer: ")
+        keyword_answer(question, note=f"AI query not used ({str(e)[:300]}). Keyword answer: ")
 
 
 with ask:
