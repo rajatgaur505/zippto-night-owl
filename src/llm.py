@@ -45,24 +45,38 @@ def safe_sql(sql):
 
 
 def pick_model(key):
-    """Choose a current fast model that supports generateContent, preferring 'flash' models."""
-    r = requests.get(f"{API}/models", params={"key": key, "pageSize": 200}, timeout=20)
+    """Fast models that support generateContent, in the order to try them: stable before preview, newest first,
+    then the lighter ones. Free-tier quota differs by model, so the app needs more than one option."""
+    r = requests.get(f"{API}/models", headers={"x-goog-api-key": key}, params={"pageSize": 200}, timeout=20)
     r.raise_for_status()
     names = [m["name"].split("/")[-1] for m in r.json().get("models", [])
              if "generateContent" in m.get("supportedGenerationMethods", [])]
-    flash = [n for n in names if "flash" in n and not any(w in n for w in ("lite", "image", "tts", "live", "audio", "exp"))]
-    if not (flash or names):
+    flash = [n for n in names if "flash" in n and not any(w in n for w in ("image", "tts", "live", "audio", "exp"))]
+    newest = sorted(flash, reverse=True)
+    full = [n for n in newest if "lite" not in n]
+    lite = [n for n in newest if "lite" in n]
+    stable = [n for n in full if "preview" not in n]
+    order = stable[:2] + lite[:2] + [n for n in full if n not in stable[:2]][:2]
+    if not order:
         raise RuntimeError("No usable model found for this API key.")
-    return sorted(flash or names)[-1]
+    return order
 
 
-def ask_model(question, key, model):
+def ask_model(question, key, models):
+    """Try each model in turn when one is out of quota, retired or briefly unavailable."""
     body = {"contents": [{"role": "user", "parts": [{"text": PROMPT.format(schema=SCHEMA, question=question)}]}],
             "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}
-    r = requests.post(f"{API}/models/{model}:generateContent", params={"key": key}, json=body, timeout=40)
-    r.raise_for_status()
-    text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-    return json.loads(text)
+    models = [models] if isinstance(models, str) else models
+    for i, model in enumerate(models):
+        r = requests.post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body,
+                          timeout=40)
+        if r.status_code in (404, 429, 500, 503) and i < len(models) - 1:
+            continue
+        if r.status_code == 429:
+            raise RuntimeError("the free Gemini limit is reached, try again in a minute")
+        if not r.ok:
+            raise RuntimeError(f"Gemini returned error {r.status_code}")
+        return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
 
 def sandbox(parquet_glob):
