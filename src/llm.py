@@ -70,8 +70,14 @@ def ask_model(question, key, models):
     models = [models] if isinstance(models, str) else models
     tried = []                                            # "model status", shown if every model fails
     for i, model in enumerate(models):
-        r = requests.post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body,
-                          timeout=40)
+        try:
+            r = requests.post(f"{API}/models/{model}:generateContent", headers={"x-goog-api-key": key}, json=body,
+                              timeout=30)
+        except requests.RequestException:                 # slow or dropped connection: try the next model
+            tried.append(f"{model.removeprefix('gemini-')} no reply")
+            if i < len(models) - 1:
+                continue
+            raise RuntimeError(f"Gemini did not reply. Tried: {', '.join(tried)}")
         if not r.ok:
             tried.append(f"{model.removeprefix('gemini-')} {r.status_code}")
         if r.status_code in (400, 403, 404, 429, 500, 503) and i < len(models) - 1:
