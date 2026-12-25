@@ -6,11 +6,17 @@
 
 | Deliverable | Where |
 |---|---|
-| Live dashboard | https://zippto-night-owl-rajat.streamlit.app |
+| Live dashboard (CFO memo and data quality are in the **📋 Memo & data** tab) | https://zippto-night-owl-rajat.streamlit.app |
 | Report | [docs/report.pdf](docs/report.pdf) |
 | CFO memo (1 page) | [docs/cfo_memo.pdf](docs/cfo_memo.pdf) |
 | Plain-English walkthrough | [WALKTHROUGH.md](WALKTHROUGH.md) |
 | 12 answers with queries | [outputs/answer_table.md](outputs/answer_table.md) |
+
+## How AI was used
+
+- **Building:** I used Claude to profile the data, write the SQL, Python and dashboard code, choose the statistical tests and draft the report, to move faster from raw data to a decision.
+- **In the app:** Google Gemini turns a typed question into SQL. The numbers come from running that query, never from the model, and keyword matching is the backup.
+- **Checks:** the 12 answers are recomputed separately in pandas, and the dashboard is tested against them. The report's "AI judgment" section also records a mistake the AI made and how it was fixed.
 
 ## Run it
 
