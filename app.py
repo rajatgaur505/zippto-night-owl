@@ -188,8 +188,8 @@ if group != "All":
 st.title("Zippto Night Owl")
 st.caption("Midnight-to-4 AM delivery launched in 4 cities on 28 Sep 2026. The CFO says nights burn cash; Growth says they build a habit.")
 
-story, whatif, explore, drill, experiment, answers, bonus, ask = st.tabs(
-    ["🌙 The story", "🧮 What if?", "📊 Explore", "🔎 Drill-down", "🧪 Experiment", "✅ 12 answers", "🔮 Bonus",
+story, whatif, explore, drill, experiment, answers, memo, bonus, ask = st.tabs(
+    ["🌙 The story", "🧮 What if?", "📊 Explore", "🔎 Drill-down", "🧪 Experiment", "✅ 12 answers", "📋 Memo & data", "🔮 Bonus",
      "💬 Ask the data"])
 
 band = output("margin_by_band").iloc[0]
@@ -573,6 +573,37 @@ with answers:
                     st.code(r["query"], language="sql")
 
 # ---------- 7. Bonus ----------
+with memo:
+    tab_header("CFO memo, data quality and AI use", "What to do, and why the numbers can be trusted",
+               "Sidebar filters do not apply.")
+    left, right = st.columns(2)
+    for col, label, name in ((left, "⬇️ CFO memo (1 page, PDF)", "cfo_memo.pdf"), (right, "⬇️ Full report (PDF)", "report.pdf")):
+        with open(f"{ROOT}/docs/{name}", "rb") as f:
+            col.download_button(label, f.read(), file_name=name, mime="application/pdf", width="stretch")
+
+    st.subheader("CFO memo")
+    st.image(f"{ROOT}/docs/cfo_memo.png", width="stretch")
+
+    st.subheader("Data quality")
+    st.dataframe(output("dq_issues").rename(columns={"issue": "Issue", "rows_affected": "Rows affected", "fix": "Fix"}),
+                 hide_index=True, width="stretch")
+    st.caption("One row can have several issues, so these counts overlap. The steps below apply the fixes in order.")
+    st.dataframe(output("dq_steps").rename(columns={"step": "Step", "row_count": "Rows left"}),
+                 hide_index=True, width="stretch")
+
+    st.subheader("AI judgment")
+    st.markdown("""
+**Where AI helped.** I used Claude to profile the data, write the SQL, Python and dashboard code, choose the statistical tests, and draft the report.
+
+**How the work was checked**
+- All 12 answers were recomputed from the raw file in pandas, with separate logic (`tests/check_answers.py`). All 12 matched.
+- The build stops if any of nine data checks fails, such as a refund with no matching order or a night order before launch.
+- The dashboard is tested against the answer table (`tests/test_app.py`).
+
+**Where AI was wrong.** Its first version numbered weeks by dividing days since launch by 7. SQL integer division rounds towards zero, so the last week before launch was merged into launch week. Launch week showed 33,540 day orders, when a normal week has about 18,000. The weekly table exposed it. The fix was to count weeks from 3 August, the first day of the data. Left alone, it would have suggested that launching nights doubled daytime orders.
+""")
+
+
 with bonus:
     tab_header("Bonus", "Forecast and the day-habit question", "Results from src/bonus.py. Sidebar filters do not apply.")
     daily, forecast = output("bonus_night_daily"), output("bonus_forecast")

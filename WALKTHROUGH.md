@@ -26,6 +26,8 @@ The raw file has 340,249 rows. Six problems had to be fixed before any number co
 | Test orders | 917 | Remove (customer `C_TEST_QA`, GMV of ₹1) |
 | Cancelled orders | 8,793 | Remove: the questions cover delivered orders |
 
+These counts are from the raw file and overlap (a duplicate can also be a test or refund row), so each step below removes a little less.
+
 Row count after each step: 340,249 → 336,547 (duplicates) → 335,647 (tests) → 325,642 (refunds moved) → **316,981 delivered orders**.
 
 **Why the time zone fix matters most.** Night means 00:00 to 04:00 IST, which is 18:30 to 22:30 UTC the day before. Without the fix, 27,275 orders look like night orders, but only 20,508 really are. That misses 8,835 real night orders and wrongly counts 6,767 day orders.
@@ -42,7 +44,7 @@ The cost sheet gives the formula:
 
 Average order since launch, in ₹:
 
-| Step | Night | Day (Afternoon 12-18) |
+| Step | Night | Afternoon 12-18 (a day band) |
 |---|---|---|
 | 22% of (GMV − discount) | 102.13 | 124.42 |
 | + Delivery fee | 11.58 | 15.00 |
@@ -51,6 +53,8 @@ Average order since launch, in ₹:
 | **= Before store cost** | **48.71** | **98.42** |
 | − Night store cost | 70.23 | 0.00 |
 | **= Contribution margin** | **−21.52** | **98.42** |
+
+The last column is one band of the day. Across all day hours, the margin is ₹97.17 per order.
 
 **Night store cost:** 16 night stores × 56 nights × ₹2,300 = ₹20,60,800. Spread over 29,343 night orders, that is ₹70.23 each. The code lists every store for every night first, so a night with no orders would still be charged (there were none).
 
@@ -140,7 +144,8 @@ Live at https://zippto-night-owl-rajat.streamlit.app. Streamlit, reading the cle
 | 🔎 Drill-down | City → store → hour → individual orders |
 | 🧪 Experiment | Effect sizes with 95% intervals, randomisation checks, week-by-week lift |
 | ✅ 12 answers | Each answer with the query behind it |
+| 📋 Memo & data | CFO memo, data quality tables, AI judgment, PDF downloads |
 | 🔮 Bonus | 4-week forecast and the day-habit test |
-| 💬 Ask the data | Questions turned into SQL by keyword matching, with the query shown |
+| 💬 Ask the data | Google Gemini turns a question into SQL, with the query shown; keyword matching is the backup |
 
 The sidebar filters (city, hour band, week, experiment group) drive Explore and Drill-down. `tests/test_app.py` checks the dashboard against the answer table, including the simulator.
